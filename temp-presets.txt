@@ -1,0 +1,8 @@
+﻿At line:1 char:44
++  = Get-Content presets.json -Raw;  = .Trim(); Write-Output
++                                            ~
+An expression was expected after '('.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordEx 
+   ception
+    + FullyQualifiedErrorId : ExpectedExpression
+ 

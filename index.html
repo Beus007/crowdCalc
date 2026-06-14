@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hvor mange er der plads til?</title>
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="anonymous"
+    />
+    <!-- Leaflet Draw CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"
+      crossorigin="anonymous"
+    />
+
+    <link rel="stylesheet" href="./assets/style.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="map">
+        <div class="map-controls">
+          <button id="btnDrawMap" type="button">Tegn område</button>
+          <button id="btnEraserMap" type="button">Viskelæder</button>
+          <button id="btnClearMap" type="button">Ryd</button>
+        </div>
+      </div>
+
+      <div id="settings-panel" class="panel">
+        <div class="panel-header">
+          <div class="title">Hvor mange er der plads til?</div>
+          <button id="btnHelp" type="button" class="help-button" aria-label="Hjælp">?</button>
+        </div>
+        <div class="panel-body">
+          <div class="section-box">
+            <div class="section-header">
+              <strong>Vælg eller mal område</strong>
+            </div>
+            <div class="section-content">
+              <div class="row">
+                <label for="presetSelect">Forudvalgte områder</label>
+                <select id="presetSelect">
+                  <option value="">Vælg et område…</option>
+                </select>
+              </div>
+              <div class="row">
+                <label for="searchInput">Søg adresse eller sted</label>
+                <div class="search-row">
+                  <input id="searchInput" type="text" placeholder="fx Rådhuspladsen, København">
+                  <button id="btnSearch" type="button">Søg</button>
+                </div>
+                <div id="searchResults" class="search-results" hidden></div>
+              </div>
+
+              <div class="step-section">
+                <div class="step-label">Tæthed</div>
+                <div class="row">
+                  <label for="densitySlider">Folketæthed: <span id="densityValue">2.5</span> pers./m²</label>
+                  <input id="densitySlider" type="range" min="1" max="5" step="0.25" value="2.5">
+                  <div class="density-hint" id="densityHint">Man kan bevæge sig frit omkring</div>
+                </div>
+
+                <div class="density-visual">
+                  <div class="visual-header">
+                    <strong>Visualisering: 2×2 meter</strong>
+                    <span class="visual-count" id="visualCount">10 personer</span>
+                  </div>
+                  <div class="visual-grid" id="visualGrid">
+                    <div class="grid-overlay"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-section">
+                <div class="step-label">Penselstørrelse</div>
+                <div class="row brush-size-row">
+                  <label for="brushSizeSlider">Penselstørrelse: <span id="brushSizeValue">20</span> m</label>
+                  <input id="brushSizeSlider" type="range" min="5" max="50" step="5" value="20" class="brush-size-slider">
+                  <div class="brush-circle-preview" id="brushCirclePreview"></div>
+                </div>
+              </div>
+
+              <div class="hint">Hold musen nede mens du trækker for at male områder på kortet.</div>
+
+              <div class="actions">
+                <button id="btnDraw" type="button">Start maleri</button>
+                <button id="btnEraser" type="button">Viskelæder</button>
+                <button id="btnClear" type="button">Ryd</button>
+                <button id="btnHelp" type="button">Hjælp</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-header">
+              <strong>Beregning</strong>
+            </div>
+            <div class="section-content">
+              <div class="summary">
+                <div><span class="k">Areal</span> <span id="areaOut">0</span> m²</div>
+                <div><span class="k">Personer</span> <span id="peopleOut">0</span></div>
+              </div>
+
+              <div class="sources">
+                <strong>Kilder:</strong> <a href="https://www.gkstill.com/Support/crowd-density/CrowdDensity-1.html" target="_blank" rel="noopener">Prof. G. Keith Still's crowd density research</a>, <a href="https://www.bbc.com/news/articles/cm20rg0vvp9o" target="_blank" rel="noopener">BBC</a> og <a href="https://www.cambridge.gov.uk/media/7325/app-10-event-crowd-density-descriptor.pdf" target="_blank" rel="noopener">CPLRF Safety Advisory Group</a>
+              </div>
+
+              <div class="site-footer">
+                <div class="footer-inner">
+                  <a href="https://www.digital1st.dk" target="_blank" rel="noopener noreferrer" aria-label="Digital 1st">
+                    <img src="https://digital1st.dk/medieforbrug/images/logo.png" alt="Digital 1st logo" class="footer-logo" />
+                  </a>
+                  <div class="icons">
+                    <a href="mailto:hc@digital1st.dk" aria-label="Email">
+                      <img src="https://digital1st.dk/medieforbrug/images/brev.png" alt="Email" class="social" />
+                    </a>
+                    <a href="https://www.linkedin.com/in/hckromann/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn-profil">
+                      <img src="https://digital1st.dk/medieforbrug/images/linked.png" alt="LinkedIn-profil" class="social" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin="anonymous"
+    ></script>
+    <!-- Leaflet Draw -->
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js" crossorigin="anonymous"></script>
+    <!-- Turf.js for geometry -->
+    <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js" crossorigin="anonymous"></script>
+
+    <script src="./assets/app.js"></script>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal" hidden>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Hjælp</h2>
+          <button id="btnCloseHelp" type="button" class="modal-close" aria-label="Luk">×</button>
+        </div>
+        <div class="modal-body">
+          <p>1: Træk i kortet eller brug søgefunktionen for at finde et område, du gerne vil undersøge.</p>
+          <p>2: Vælg hvilken tæthed og penselstørrelse, du vil tegne med i menuen til venstre og klik på "Tegn Område".</p>
+          <p>3: Mal det område, du gerne vil lave din udregning på.</p>
+          <p>4: Hvis du fortryder kan du bruge viskelæderet til at fjerne et område eller male oven på med en ny tætheds-pensel.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+  </html>
+
+
